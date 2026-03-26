@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Assistant Académique IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #080c12;
+  --surface: #0f1520;
+  --surface2: #141d2e;
+  --surface3: #1a2540;
+  --border: #1e2d45;
+  --border2: #263550;
+  --accent: #3b82f6;
+  --accent2: #60a5fa;
+  --accent3: #93c5fd;
+  --gold: #f59e0b;
+  --gold2: #fbbf24;
+  --green: #10b981;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
+  --bot-bubble: #0f1928;
+  --user-bubble: #0d2040;
+  --glow: rgba(59,130,246,0.15);
+  --sidebar-w: 320px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  transition:transform .3s ease;
+  position:relative;z-index:20;
+}
+.sidebar-header{
+  padding:18px 16px 14px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sidebar-logo{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),#1d4ed8);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+  box-shadow:0 0 20px var(--glow);
+}
+.sidebar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--text);}
+.sidebar-sub{font-size:11px;color:var(--text-muted);margin-top:1px;}
+
+.sidebar-tabs{
+  display:flex;border-bottom:1px solid var(--border);
+}
+.stab{
+  flex:1;padding:10px 0;font-size:12px;font-weight:500;
+  color:var(--text-muted);background:none;border:none;cursor:pointer;
+  transition:all .2s;border-bottom:2px solid transparent;
+  font-family:'Instrument Sans',sans-serif;
+}
+.stab.active{color:var(--accent2);border-bottom-color:var(--accent);}
+.stab:hover:not(.active){color:var(--text-dim);}
+
+.sidebar-body{flex:1;overflow-y:auto;padding:12px;}
+.sidebar-body::-webkit-scrollbar{width:3px;}
+.sidebar-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+.s-panel{display:none;}
+.s-panel.active{display:block;}
+
+.sec-label{
+  font-size:10px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-muted);
+  padding:10px 4px 6px;
+}
+
+.subject-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;margin-bottom:8px;overflow:hidden;
+  transition:border-color .2s;
+}
+.subject-card:hover{border-color:var(--border2);}
+.subject-header{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;cursor:pointer;
+}
+.subject-color{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.subject-name{font-size:13px;font-weight:500;flex:1;}
+.subject-toggle{font-size:10px;color:var(--text-muted);transition:transform .2s;}
+.subject-toggle.open{transform:rotate(90deg);}
+.subject-content{display:none;padding:0 12px 12px;}
+.subject-content.open{display:block;}
+.subject-desc{font-size:12px;color:var(--text-dim);line-height:1.5;margin-bottom:8px;padding:8px;background:rgba(255,255,255,0.03);border-radius:6px;}
+.chap-list{list-style:none;}
+.chap-list li{
+  font-size:12px;color:var(--text-dim);padding:4px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  display:flex;align-items:center;gap:6px;
+}
+.chap-list li:last-child{border:none;}
+.chap-num{
+  width:18px;height:18px;background:var(--surface3);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--text-muted);flex-shrink:0;font-weight:600;
+}
+
+.add-btn{
+  width:100%;padding:8px 12px;border-radius:8px;
+  border:1px dashed var(--border2);background:transparent;
+  color:var(--text-muted);font-size:12px;cursor:pointer;
+  font-family:'Instrument Sans',sans-serif;
+  transition:all .2s;display:flex;align-items:center;gap:6px;justify-content:center;
+  margin-top:4px;
+}
+.add-btn:hover{border-color:var(--accent);color:var(--accent2);background:var(--glow);}
+
+/* ── AI STATUS SECTION ── */
+.api-section{
+  padding:10px 12px;
+  border-top:1px solid var(--border);
+  background:var(--surface);
+}
+.api-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.api-status{font-size:11px;margin-top:2px;display:flex;align-items:center;gap:4px;}
+.api-status.ok{color:var(--green);}
+.api-status.none{color:var(--text-muted);}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);
+  z-index:100;display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:16px;padding:24px;width:min(480px,90vw);
+  max-height:80vh;overflow-y:auto;
+  animation:modalIn .25s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)translateY(10px)}to{opacity:1;transform:scale(1)translateY(0)}}
+.modal h3{font-family:'Syne',sans-serif;font-size:16px;margin-bottom:16px;}
+.form-group{margin-bottom:12px;}
+.form-label{font-size:11px;font-weight:500;color:var(--text-muted);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.05em;}
+.form-input,.form-textarea,.form-select{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:9px 12px;color:var(--text);
+  font-family:'Instrument Sans',sans-serif;font-size:13px;
+  transition:border-color .2s;outline:none;
+}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--accent);}
+.form-textarea{resize:vertical;min-height:70px;}
+.form-select{cursor:pointer;}
+.form-select option{background:var(--surface2);}
+.chap-inputs{display:flex;flex-direction:column;gap:6px;margin-top:6px;}
+.chap-row{display:flex;gap:6px;}
+.chap-row input{flex:1;}
+.chap-row button{
+  width:30px;height:34px;background:rgba(239,68,68,0.15);
+  border:1px solid rgba(239,68,68,0.3);border-radius:6px;
+  color:var(--red);cursor:pointer;font-size:14px;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+}
+.modal-actions{display:flex;gap:8px;margin-top:16px;}
+.btn-primary{
+  flex:1;padding:10px;border-radius:8px;border:none;
+  background:var(--accent);color:white;font-weight:500;font-size:13px;
+  cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .2s;
+}
+.btn-primary:hover{background:var(--accent2);}
+.btn-secondary{
+  padding:10px 16px;border-radius:8px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--text-muted);font-size:13px;cursor:pointer;
+  font-family:'Instrument Sans',sans-serif;transition:all .2s;
+}
+.btn-secondary:hover{border-color:var(--border2);color:var(--text-dim);}
+
+/* ── SCHEDULE ── */
+.schedule-day{margin-bottom:12px;}
+.day-label{
+  font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--gold2);
+  padding:4px 8px;background:rgba(245,158,11,0.08);
+  border-radius:4px;margin-bottom:6px;display:inline-block;
+}
+.sched-item{
+  display:flex;gap:10px;padding:8px 10px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;margin-bottom:4px;align-items:flex-start;
+}
+.sched-time{
+  font-size:11px;font-weight:600;color:var(--accent2);
+  font-family:'Syne',sans-serif;white-space:nowrap;
+  flex-shrink:0;padding-top:1px;
+}
+.sched-info{flex:1;}
+.sched-course{font-size:13px;color:var(--text);font-weight:500;}
+.sched-meta{font-size:11px;color:var(--text-muted);margin-top:1px;}
+.sched-del{
+  background:none;border:none;color:var(--text-muted);cursor:pointer;
+  font-size:12px;padding:2px;border-radius:4px;
+  transition:color .2s;flex-shrink:0;
+}
+.sched-del:hover{color:var(--red);}
+
+/* ── DOCUMENTS ── */
+.doc-item{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;margin-bottom:6px;
+}
+.doc-icon{font-size:18px;flex-shrink:0;}
+.doc-info{flex:1;min-width:0;}
+.doc-name{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.doc-size{font-size:10px;color:var(--text-muted);margin-top:1px;}
+.doc-del{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;padding:2px;border-radius:4px;transition:color .2s;}
+.doc-del:hover{color:var(--red);}
+.upload-zone{
+  border:2px dashed var(--border2);border-radius:10px;
+  padding:20px;text-align:center;cursor:pointer;
+  transition:all .2s;margin-top:8px;
+}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--glow);}
+.upload-zone input{display:none;}
+.upload-icon{font-size:24px;margin-bottom:6px;}
+.upload-label{font-size:12px;color:var(--text-muted);}
+.upload-sub{font-size:11px;color:var(--text-muted);opacity:.6;margin-top:3px;}
+
+/* ── MAIN CHAT ── */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+
+.chat-header{
+  padding:14px 20px;background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  z-index:10;position:relative;
+}
+.menu-btn{display:none;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:20px;padding:4px;}
+.chat-header-info{flex:1;}
+.chat-header-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+.chat-header-sub{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.status-badge{
+  display:flex;align-items:center;gap:6px;font-size:11px;
+  padding:4px 10px;border-radius:20px;transition:all .3s;
+}
+.status-badge.online{color:var(--green);background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);}
+.status-badge.offline{color:var(--gold2);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);}
+.status-dot{width:6px;height:6px;border-radius:50%;animation:pulse 2s infinite;}
+.online .status-dot{background:var(--green);}
+.offline .status-dot{background:var(--gold2);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.kb-bar{
+  padding:8px 16px;background:rgba(59,130,246,0.04);
+  border-bottom:1px solid var(--border);
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center;
+}
+.kb-bar::-webkit-scrollbar{display:none;}
+.kb-chip{
+  white-space:nowrap;padding:5px 12px;border-radius:20px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--text-muted);font-size:11px;cursor:pointer;
+  font-family:'Instrument Sans',sans-serif;transition:all .2s;flex-shrink:0;
+}
+.kb-chip:hover{border-color:var(--accent);color:var(--accent2);background:var(--glow);}
+
+#chat{
+  flex:1;overflow-y:auto;padding:20px 16px;
+  display:flex;flex-direction:column;gap:14px;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+#chat::-webkit-scrollbar{width:3px;}
+#chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+.msg{display:flex;gap:10px;max-width:85%;animation:msgIn .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)scale(.97)}to{opacity:1;transform:translateY(0)scale(1)}}
+.msg.bot{align-self:flex-start;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.av{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.msg.bot .av{background:linear-gradient(135deg,var(--accent),#1d4ed8);box-shadow:0 0 12px var(--glow);}
+.msg.user .av{background:var(--surface3);border:1px solid var(--border);}
+.bub{padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.65;}
+.msg.bot .bub{background:var(--bot-bubble);border:1px solid var(--border);border-top-left-radius:4px;}
+.msg.user .bub{background:var(--user-bubble);border:1px solid rgba(59,130,246,0.25);border-top-right-radius:4px;}
+.bub strong,.bub b{color:var(--accent2);}
+.bub .tag{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(59,130,246,0.12);color:var(--accent2);
+  border:1px solid rgba(59,130,246,0.25);
+  border-radius:5px;padding:2px 8px;font-size:11px;font-weight:600;
+  margin-bottom:8px;
+}
+.bub .tag-warn{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(245,158,11,0.12);color:var(--gold2);
+  border:1px solid rgba(245,158,11,0.25);
+  border-radius:5px;padding:2px 8px;font-size:11px;font-weight:600;
+  margin-bottom:8px;
+}
+.bub ul{margin:8px 0 0 16px;}
+.bub ul li{margin-bottom:4px;color:#cbd5e1;}
+.bub p{margin-bottom:6px;}
+.bub p:last-child{margin-bottom:0;}
+.src-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(16,185,129,0.1);color:var(--green);
+  border:1px solid rgba(16,185,129,0.2);
+  border-radius:4px;padding:2px 7px;font-size:10px;margin-top:8px;
+}
+.offline-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(245,158,11,0.1);color:var(--gold2);
+  border:1px solid rgba(245,158,11,0.2);
+  border-radius:4px;padding:2px 7px;font-size:10px;margin-top:8px;
+}
+
+.typing{display:flex;align-items:center;gap:4px;padding:12px 14px;background:var(--bot-bubble);border:1px solid var(--border);border-radius:14px;border-top-left-radius:4px;}
+.td{width:7px;height:7px;background:var(--text-muted);border-radius:50%;animation:bounce 1.2s ease-in-out infinite;}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+
+.input-wrap{
+  padding:12px 16px;background:var(--surface);
+  border-top:1px solid var(--border);
+  display:flex;gap:8px;align-items:flex-end;
+}
+#uInput{
+  flex:1;background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:10px 14px;color:var(--text);
+  font-family:'Instrument Sans',sans-serif;font-size:13.5px;
+  resize:none;min-height:44px;max-height:120px;
+  transition:border-color .2s,box-shadow .2s;outline:none;
+}
+#uInput:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);}
+#uInput::placeholder{color:var(--text-muted);}
+#sendBtn{
+  width:44px;height:44px;background:var(--accent);border:none;
+  border-radius:11px;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;transition:all .2s;flex-shrink:0;
+}
+#sendBtn:hover{background:var(--accent2);box-shadow:0 0 16px var(--glow);transform:scale(1.05);}
+#sendBtn:active{transform:scale(.96);}
+#sendBtn svg{width:17px;height:17px;fill:white;}
+#sendBtn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+.disclaimer{text-align:center;font-size:10px;color:var(--text-muted);padding:4px 16px 8px;opacity:.5;}
+
+.color-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.cp{width:22px;height:22px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:all .2s;}
+.cp.sel{border-color:white;transform:scale(1.15);}
+
+@media(max-width:700px){
+  #sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);z-index:50;}
+  #sidebar.open{transform:translateX(0);}
+  .menu-btn{display:flex;}
+  .overlay-bg{display:block;}
+}
+.overlay-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:40;backdrop-filter:blur(2px);}
+
+.toast{
+  position:fixed;bottom:80px;right:20px;
+  background:var(--surface3);border:1px solid var(--border2);
+  border-radius:10px;padding:10px 16px;font-size:12px;
+  color:var(--text-dim);z-index:200;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="overlay-bg" id="overlayBg" onclick="closeSidebar()"></div>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<div id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">🎓</div>
+    <div>
+      <div class="sidebar-title">Base de Connaissances</div>
+      <div class="sidebar-sub">Matières · Documents · Planning</div>
+    </div>
+  </div>
+
+  <div class="sidebar-tabs">
+    <button class="stab active" onclick="switchTab('subjects')">📚 Matières</button>
+    <button class="stab" onclick="switchTab('schedule')">📅 Emploi</button>
+    <button class="stab" onclick="switchTab('docs')">📁 Docs</button>
+  </div>
+
+  <div class="sidebar-body">
+    <div class="s-panel active" id="panel-subjects">
+      <div class="sec-label">Matières & Chapitres</div>
+      <div id="subjects-list"></div>
+      <button class="add-btn" onclick="openModal('subject')">＋ Ajouter une matière</button>
+    </div>
+    <div class="s-panel" id="panel-schedule">
+      <div class="sec-label">Emploi du Temps</div>
+      <div id="schedule-list"></div>
+      <button class="add-btn" onclick="openModal('schedule')">＋ Ajouter un créneau</button>
+    </div>
+    <div class="s-panel" id="panel-docs">
+      <div class="sec-label">Documents de cours</div>
+      <div id="docs-list"></div>
+      <label class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept=".pdf,.txt,.md,.docx" multiple onchange="handleFiles(this.files)"/>
+        <div class="upload-icon">📂</div>
+        <div class="upload-label">Glisser / cliquer pour importer</div>
+        <div class="upload-sub">PDF · TXT · MD · DOCX</div>
+      </label>
+    </div>
+  </div>
+
+  <div class="api-section">
+    <div class="api-label">🤖 Intelligence Artificielle</div>
+    <div class="api-status ok" id="apiStatus">✅ IA intégrée — prêt à répondre</div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN CHAT ═══════════ -->
+<div id="main">
+  <div class="chat-header">
+    <button class="menu-btn" onclick="openSidebar()">☰</button>
+    <div class="chat-header-info">
+      <div class="chat-header-title">Assistant Académique IA</div>
+      <div class="chat-header-sub" id="ctxSub">Prêt à répondre</div>
+    </div>
+    <div class="status-badge online" id="statusBadge">
+      <div class="status-dot"></div>
+      <span id="statusText">IA Active</span>
+    </div>
+  </div>
+
+  <div class="kb-bar" id="kbBar">
+    <button class="kb-chip" onclick="qs('Quelles matières sont disponibles ?')">📚 Matières</button>
+    <button class="kb-chip" onclick="qs('Quel est mon emploi du temps cette semaine ?')">📅 Planning</button>
+    <button class="kb-chip" onclick="qs('Résume le cours de la semaine')">📝 Résumé</button>
+    <button class="kb-chip" onclick="qs('Quels sont les chapitres à étudier ?')">🔍 Chapitres</button>
+    <button class="kb-chip" onclick="qs('Explique-moi les objectifs de chaque matière')">🎯 Objectifs</button>
+    <button class="kb-chip" onclick="qs('Aide-moi à réviser pour les examens')">✏️ Révisions</button>
+  </div>
+
+  <div id="chat">
+    <div class="msg bot">
+      <div class="av">🎓</div>
+      <div class="bub">
+        <span class="tag">✨ Assistant Académique</span><br/>
+        Bonjour ! Je suis votre assistant académique propulsé par Claude IA.<br/><br/>
+        <strong>Pour des réponses personnalisées :</strong> ajoutez vos données dans le panneau gauche.<br/><br/>
+        Commencez par ajouter :
+        <ul>
+          <li>📚 <strong>Matières</strong> avec objectifs et chapitres</li>
+          <li>📅 <strong>Emploi du temps</strong> avec horaires</li>
+          <li>📁 <strong>Documents</strong> — PDF, TXT, notes de cours</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-wrap">
+    <textarea id="uInput" placeholder="Posez votre question..." rows="1"
+      onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+    <button id="sendBtn" onclick="send()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <div class="disclaimer">Propulsé par Claude · Vos données restent dans le navigateur</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══ STATE ═══ */
+const COLORS = ['#3b82f6','#8b5cf6','#ec4899','#10b981','#f59e0b','#ef4444','#06b6d4','#84cc16'];
+const DAYS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+
+let state = { subjects:[], schedule:[], docs:[], conv:[] };
+
+try {
+  const saved = localStorage.getItem('acad_state_v2');
+  if(saved){ const p=JSON.parse(saved); state.subjects=p.subjects||[]; state.schedule=p.schedule||[]; state.docs=p.docs||[]; }
+} catch(e){}
+
+function save(){
+  try{ localStorage.setItem('acad_state_v2', JSON.stringify({subjects:state.subjects,schedule:state.schedule,docs:state.docs})); }catch(e){}
+}
+
+/* ═══ SIDEBAR TABS ═══ */
+function switchTab(t){
+  document.querySelectorAll('.stab').forEach((b,i)=>b.classList.toggle('active',['subjects','schedule','docs'][i]===t));
+  document.querySelectorAll('.s-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+}
+function openSidebar(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('overlayBg').style.display='block'; }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlayBg').style.display='none'; }
+
+/* ═══ RENDER SUBJECTS ═══ */
+function renderSubjects(){
+  const el = document.getElementById('subjects-list');
+  if(!state.subjects.length){ el.innerHTML='<div style="font-size:12px;color:var(--text-muted);padding:8px 4px;">Aucune matière. Cliquez ＋ pour commencer.</div>'; return; }
+  el.innerHTML = state.subjects.map((s,i)=>`
+    <div class="subject-card">
+      <div class="subject-header" onclick="toggleSubject(${i})">
+        <div class="subject-color" style="background:${s.color}"></div>
+        <div class="subject-name">${esc(s.name)}</div>
+        <span class="subject-toggle" id="stgl-${i}">▶</span>
+        <button onclick="event.stopPropagation();deleteSubject(${i})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;padding:2px 4px;border-radius:4px;margin-left:4px;">✕</button>
+      </div>
+      <div class="subject-content" id="sc-${i}">
+        ${s.desc?`<div class="subject-desc">🎯 ${esc(s.desc)}</div>`:''}
+        ${s.chapters&&s.chapters.length?`<ul class="chap-list">${s.chapters.map((c,j)=>`<li><span class="chap-num">${j+1}</span>${esc(c)}</li>`).join('')}</ul>`:'<div style="font-size:11px;color:var(--text-muted);">Aucun chapitre défini.</div>'}
+      </div>
+    </div>
+  `).join('');
+  updateCtxSub();
+}
+function toggleSubject(i){ const sc=document.getElementById('sc-'+i); const tgl=document.getElementById('stgl-'+i); const open=sc.classList.toggle('open'); tgl.classList.toggle('open',open); }
+function deleteSubject(i){ if(confirm('Supprimer cette matière ?')){ state.subjects.splice(i,1); save(); renderSubjects(); } }
+
+/* ═══ RENDER SCHEDULE ═══ */
+function renderSchedule(){
+  const el=document.getElementById('schedule-list');
+  if(!state.schedule.length){ el.innerHTML='<div style="font-size:12px;color:var(--text-muted);padding:8px 4px;">Aucun créneau. Cliquez ＋ pour commencer.</div>'; return; }
+  const byDay={};
+  state.schedule.forEach((s,i)=>{ if(!byDay[s.day]) byDay[s.day]=[]; byDay[s.day].push({...s,_i:i}); });
+  el.innerHTML = DAYS.filter(d=>byDay[d]).map(d=>`
+    <div class="schedule-day">
+      <div class="day-label">${d}</div>
+      ${byDay[d].sort((a,b)=>a.start.localeCompare(b.start)).map(s=>`
+        <div class="sched-item">
+          <div class="sched-time">${s.start}–${s.end}</div>
+          <div class="sched-info">
+            <div class="sched-course">${esc(s.course)}</div>
+            <div class="sched-meta">${s.room?'📍 '+esc(s.room)+'  ':''} ${s.teacher?'👤 '+esc(s.teacher):''}  ${s.type?'🏷 '+esc(s.type):''}</div>
+          </div>
+          <button class="sched-del" onclick="deleteSched(${s._i})">✕</button>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+  updateCtxSub();
+}
+function deleteSched(i){ state.schedule.splice(i,1); save(); renderSchedule(); }
+
+/* ═══ RENDER DOCS ═══ */
+function renderDocs(){
+  const el=document.getElementById('docs-list');
+  if(!state.docs.length){ el.innerHTML='<div style="font-size:12px;color:var(--text-muted);padding:8px 4px;">Aucun document importé.</div>'; return; }
+  el.innerHTML=state.docs.map((d,i)=>`
+    <div class="doc-item">
+      <div class="doc-icon">${d.name.endsWith('.pdf')?'📕':d.name.endsWith('.md')?'📝':'📄'}</div>
+      <div class="doc-info">
+        <div class="doc-name" title="${esc(d.name)}">${esc(d.name)}</div>
+        <div class="doc-size">${d.size} · ${d.words} mots</div>
+      </div>
+      <button class="doc-del" onclick="deleteDoc(${i})">✕</button>
+    </div>
+  `).join('');
+  updateCtxSub();
+}
+function deleteDoc(i){ state.docs.splice(i,1); save(); renderDocs(); }
+
+/* ═══ FILE UPLOAD ═══ */
+async function handleFiles(files){
+  for(const f of Array.from(files)){
+    const text = await f.text().catch(()=>'[Contenu non lisible]');
+    const trimmed = text.slice(0, 80000);
+    const words = trimmed.trim().split(/\s+/).filter(Boolean).length;
+    state.docs.push({name:f.name, content:trimmed, size:fmtSize(f.size), words});
+  }
+  save(); renderDocs(); showToast('Document(s) importé(s) ✓');
+}
+function fmtSize(b){ return b>1048576?(b/1048576).toFixed(1)+' Mo':b>1024?(b/1024).toFixed(0)+' Ko':b+' o'; }
+
+const uz=document.getElementById('uploadZone');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag');});
+uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
+uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('drag');handleFiles(e.dataTransfer.files);});
+
+/* ═══ MODAL ═══ */
+let currentModal='';
+function openModal(type){
+  currentModal=type;
+  const box=document.getElementById('modalBox');
+  if(type==='subject') box.innerHTML = subjectForm();
+  else if(type==='schedule') box.innerHTML = scheduleForm();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
+document.getElementById('modalOverlay').addEventListener('click',e=>{ if(e.target===document.getElementById('modalOverlay')) closeModal(); });
+
+function subjectForm(){
+  return `
+    <h3>📚 Nouvelle matière</h3>
+    <div class="form-group">
+      <label class="form-label">Nom de la matière *</label>
+      <input class="form-input" id="mSubName" placeholder="Ex: Mathématiques, Physique…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Objectif / Rappel général</label>
+      <textarea class="form-textarea" id="mSubDesc" placeholder="Décrivez l'objectif pédagogique de cette matière…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Couleur</label>
+      <div class="color-pick">${COLORS.map((c,i)=>`<div class="cp${i===0?' sel':''}" style="background:${c}" data-c="${c}" onclick="pickColor(this)"></div>`).join('')}</div>
+      <input type="hidden" id="mSubColor" value="${COLORS[0]}"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Chapitres</label>
+      <div class="chap-inputs" id="chapInputs">
+        <div class="chap-row"><input class="form-input chap-val" placeholder="Chapitre 1…"/><button onclick="addChapRow()" style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);border-radius:6px;color:var(--accent2);cursor:pointer;width:30px;height:34px;flex-shrink:0;font-size:18px;">+</button></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Annuler</button>
+      <button class="btn-primary" onclick="saveSubject()">Enregistrer</button>
+    </div>`;
+}
+function addChapRow(){
+  const d=document.createElement('div');d.className='chap-row';
+  d.innerHTML=`<input class="form-input chap-val" placeholder="Chapitre…"/><button onclick="this.parentElement.remove()" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:6px;color:var(--red);cursor:pointer;width:30px;height:34px;flex-shrink:0;font-size:16px;">✕</button>`;
+  document.getElementById('chapInputs').appendChild(d);
+}
+function pickColor(el){
+  document.querySelectorAll('.cp').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('mSubColor').value=el.dataset.c;
+}
+function saveSubject(){
+  const name=document.getElementById('mSubName').value.trim();
+  if(!name){ alert('Nom requis'); return; }
+  const chapters=[...document.querySelectorAll('.chap-val')].map(i=>i.value.trim()).filter(Boolean);
+  state.subjects.push({name,desc:document.getElementById('mSubDesc').value.trim(),color:document.getElementById('mSubColor').value,chapters});
+  save(); renderSubjects(); closeModal(); showToast('Matière ajoutée ✓');
+}
+
+function scheduleForm(){
+  const subOpts = state.subjects.length
+    ? state.subjects.map(s=>`<option>${esc(s.name)}</option>`).join('')
+    : '<option value="">— Aucune matière —</option>';
+  return `
+    <h3>📅 Nouveau créneau</h3>
+    <div class="form-group">
+      <label class="form-label">Jour *</label>
+      <select class="form-select" id="mDay">${DAYS.map(d=>`<option>${d}</option>`).join('')}</select>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <div class="form-group" style="flex:1"><label class="form-label">Début</label><input type="time" class="form-input" id="mStart" value="08:00"/></div>
+      <div class="form-group" style="flex:1"><label class="form-label">Fin</label><input type="time" class="form-input" id="mEnd" value="10:00"/></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Matière *</label>
+      <select class="form-select" id="mCourse">${subOpts}</select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Salle / Lieu</label>
+      <input class="form-input" id="mRoom" placeholder="Ex: Amphi A, Salle 201…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Enseignant</label>
+      <input class="form-input" id="mTeacher" placeholder="Ex: Prof. Dupont…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-select" id="mType">
+        <option>Cours Magistral</option><option>Travaux Dirigés</option><option>Travaux Pratiques</option><option>Séminaire</option><option>Examen</option><option>Autre</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Annuler</button>
+      <button class="btn-primary" onclick="saveSched()">Enregistrer</button>
+    </div>`;
+}
+function saveSched(){
+  const course=document.getElementById('mCourse').value;
+  if(!course){ alert('Matière requise'); return; }
+  state.schedule.push({
+    day:document.getElementById('mDay').value,
+    start:document.getElementById('mStart').value,
+    end:document.getElementById('mEnd').value,
+    course, room:document.getElementById('mRoom').value.trim(),
+    teacher:document.getElementById('mTeacher').value.trim(),
+    type:document.getElementById('mType').value
+  });
+  save(); renderSchedule(); closeModal(); showToast('Créneau ajouté ✓');
+}
+
+/* ═══ CONTEXT BUILDER ═══ */
+function buildContext(){
+  let ctx='';
+  if(state.subjects.length){
+    ctx+='## MATIÈRES DU PROGRAMME\n';
+    state.subjects.forEach(s=>{
+      ctx+=`\n### ${s.name}\n`;
+      if(s.desc) ctx+=`Objectif pédagogique : ${s.desc}\n`;
+      if(s.chapters&&s.chapters.length){ ctx+='Chapitres du programme :\n'; s.chapters.forEach((c,i)=>ctx+=`  ${i+1}. ${c}\n`); }
+    });
+  }
+  if(state.schedule.length){
+    ctx+='\n## EMPLOI DU TEMPS\n';
+    const byDay={};
+    state.schedule.forEach(s=>{ if(!byDay[s.day]) byDay[s.day]=[]; byDay[s.day].push(s); });
+    DAYS.filter(d=>byDay[d]).forEach(d=>{
+      ctx+=`\n**${d}** :\n`;
+      byDay[d].sort((a,b)=>a.start.localeCompare(b.start)).forEach(s=>{
+        ctx+=`  - ${s.start}–${s.end} : ${s.course}${s.room?' | Salle: '+s.room:''}${s.teacher?' | Enseignant: '+s.teacher:''}${s.type?' | Type: '+s.type:''}\n`;
+      });
+    });
+  }
+  if(state.docs.length){
+    ctx+='\n## DOCUMENTS DE COURS\n';
+    state.docs.forEach(d=>{ ctx+=`\n### Document : ${d.name}\n`; ctx+=d.content.slice(0,30000)+'\n'; });
+  }
+  return ctx;
+}
+
+function updateCtxSub(){
+  const sub=document.getElementById('ctxSub');
+  const parts=[];
+  if(state.subjects.length) parts.push(`${state.subjects.length} matière${state.subjects.length>1?'s':''}`);
+  if(state.schedule.length) parts.push(`${state.schedule.length} créneau${state.schedule.length>1?'x':''}`);
+  if(state.docs.length) parts.push(`${state.docs.length} doc${state.docs.length>1?'s':''}`);
+  sub.textContent = parts.length ? 'Contexte : '+parts.join(' · ') : 'Aucune donnée — ajoutez des matières/docs';
+}
+
+/* ═══ CHAT ═══ */
+const chatEl=document.getElementById('chat');
+const inp=document.getElementById('uInput');
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function resize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+function onKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }
+function qs(t){ inp.value=t; send(); }
+
+function addMsg(role,html){
+  const div=document.createElement('div'); div.className='msg '+role;
+  const av=document.createElement('div'); av.className='av'; av.textContent=role==='bot'?'🎓':'👤';
+  const bub=document.createElement('div'); bub.className='bub'; bub.innerHTML=html;
+  div.appendChild(av); div.appendChild(bub);
+  chatEl.appendChild(div); chatEl.scrollTop=chatEl.scrollHeight;
+  return bub;
+}
+
+function showTyping(){
+  const div=document.createElement('div');div.className='msg bot';div.id='typing-msg';
+  const av=document.createElement('div');av.className='av';av.textContent='🎓';
+  const t=document.createElement('div');t.className='typing';
+  t.innerHTML='<div class="td"></div><div class="td"></div><div class="td"></div>';
+  div.appendChild(av);div.appendChild(t);
+  chatEl.appendChild(div);chatEl.scrollTop=chatEl.scrollHeight;
+}
+function removeTyping(){ const t=document.getElementById('typing-msg');if(t)t.remove(); }
+
+function fmt(text){
+  return text
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^###\s(.+)$/gm,'<strong style="color:var(--accent2)">$1</strong>')
+    .replace(/^##\s(.+)$/gm,'<strong style="font-size:14px;color:var(--text)">$1</strong>')
+    .replace(/^- (.+)$/gm,'• $1')
+    .replace(/^\d+\.\s(.+)$/gm,(m,p)=>`<span style="color:var(--accent2)">●</span> ${p}`)
+    .replace(/\n\n/g,'<br/><br/>')
+    .replace(/\n/g,'<br/>');
+}
+
+/* ═══ ENVOI VIA API ANTHROPIC INTÉGRÉE ═══ */
+async function send(){
+  const text=inp.value.trim();
+  if(!text) return;
+  addMsg('user',esc(text));
+  state.conv.push({role:'user',content:text});
+  inp.value=''; inp.style.height='auto';
+  document.getElementById('sendBtn').disabled=true;
+  showTyping();
+
+  const ctx=buildContext();
+  const hasCtx=ctx.trim().length>0;
+
+  const systemPrompt=`Tu es un assistant académique intelligent et complet. Tu aides les étudiants avec leurs cours, matières, chapitres, emploi du temps et documents de cours.
+
+${hasCtx?`Voici TOUTES les informations académiques disponibles. Tu DOIS les parcourir intégralement avant de répondre :
+
+${ctx}
+
+INSTRUCTIONS CRITIQUES :
+- Analyse TOUS les éléments fournis (matières, chapitres, emploi du temps, documents) avant de répondre
+- Réponds en te basant EXCLUSIVEMENT et PRIORITAIREMENT sur ces données
+- Si des documents sont fournis, lis leur contenu et réponds aux questions sur ce contenu
+- Sois précis, structuré et pédagogique
+- Ne refuse jamais de répondre si l'information est dans le contexte`:`Aucune donnée académique n'a encore été ajoutée. Invite gentiment l'utilisateur à ajouter des matières, un emploi du temps ou des documents via le panneau gauche.`}
+
+Règles de formatage :
+- Répondre TOUJOURS en français
+- Utiliser **gras** pour les termes importants
+- Structurer avec des listes ou sections si nécessaire
+- Être concis mais complet et exhaustif
+- Si une information n'est pas dans le contexte, le dire clairement`;
+
+  // On garde les 20 derniers échanges pour le contexte conversationnel
+  const history = state.conv.slice(-20);
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        system: systemPrompt,
+        messages: history
+      })
+    });
+
+    const data = await resp.json();
+    removeTyping();
+    document.getElementById('sendBtn').disabled=false;
+
+    // Vérifier si la réponse contient une erreur API
+    if(data.error || !data.content) {
+      console.warn('API error:', data.error);
+      // Basculer en mode analyse locale intelligente
+      const localResp = localSmartReply(text, ctx, hasCtx);
+      const bub = addMsg('bot', localResp);
+      if(hasCtx){
+        const badge=document.createElement('div'); badge.className='offline-badge';
+        badge.textContent='📡 Analyse locale — données parcourues';
+        bub.appendChild(badge);
+      }
+      state.conv.push({role:'assistant',content:'[réponse locale]'});
+      return;
+    }
+
+    const reply = data.content.map(b=>b.type==='text'?b.text:'').join('');
+    state.conv.push({role:'assistant',content:reply});
+
+    const bub = addMsg('bot', fmt(reply));
+    if(hasCtx){
+      const badge=document.createElement('div'); badge.className='src-badge';
+      const parts=[];
+      if(state.subjects.length) parts.push(`${state.subjects.length} matière${state.subjects.length>1?'s':''}`);
+      if(state.schedule.length) parts.push('planning');
+      if(state.docs.length) parts.push(`${state.docs.length} doc${state.docs.length>1?'s':''}`);
+      badge.textContent='✅ IA · Sources : '+parts.join(', ');
+      bub.appendChild(badge);
+    }
+
+  } catch(e) {
+    removeTyping();
+    document.getElementById('sendBtn').disabled=false;
+    console.warn('Réseau inaccessible, passage en mode local:', e);
+
+    // Mode hors ligne : analyse locale complète des données
+    const localResp = localSmartReply(text, ctx, hasCtx);
+    const bub = addMsg('bot', localResp);
+    if(hasCtx){
+      const badge=document.createElement('div'); badge.className='offline-badge';
+      badge.textContent='📴 Mode hors ligne — analyse locale';
+      bub.appendChild(badge);
+    }
+    state.conv.push({role:'assistant',content:'[réponse locale]'});
+
+    // Mettre à jour le badge de statut
+    const badge = document.getElementById('statusBadge');
+    badge.className='status-badge offline';
+    document.getElementById('statusText').textContent='Mode local';
+  }
+}
+
+/* ═══ ANALYSE LOCALE INTELLIGENTE (Hors ligne) ═══ */
+function localSmartReply(question, ctx, hasCtx){
+  const q = question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+  if(!hasCtx){
+    return `<span class="tag-warn">📴 Mode local</span><br/>Aucune donnée académique n'a encore été ajoutée.<br/><br/>Pour que je puisse répondre, ajoutez dans le panneau gauche :<br/><ul><li>📚 Vos <strong>matières</strong> avec chapitres</li><li>📅 Votre <strong>emploi du temps</strong></li><li>📁 Vos <strong>documents</strong> de cours</li></ul>`;
+  }
+
+  // ── Recherche dans les documents ──
+  if(state.docs.length > 0){
+    // Chercher des termes de la question dans les documents
+    const words = q.split(/\s+/).filter(w=>w.length>3);
+    for(const doc of state.docs){
+      const docLow = doc.content.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      const matches = words.filter(w=>docLow.includes(w));
+      if(matches.length >= Math.min(2, words.length)){
+        // Extraire les passages pertinents
+        const passages = extractPassages(doc.content, words, 5);
+        if(passages.length > 0){
+          let r = `<span class="tag-warn">📴 Mode local</span><br/><strong>📄 Extrait de "${esc(doc.name)}" :</strong><br/><br/>`;
+          passages.forEach(p=>{ r+=`<span style="font-size:12px;color:var(--text-dim);display:block;margin-bottom:6px;padding:6px;background:rgba(255,255,255,0.03);border-radius:6px;">${esc(p)}</span>`; });
+          r+=`<br/><em style="font-size:11px;color:var(--text-muted);">Extrait pertinent trouvé dans le document. Pour une analyse complète, une connexion IA est recommandée.</em>`;
+          return r;
+        }
+      }
+    }
+  }
+
+  // ── Questions sur les matières ──
+  if(q.match(/matiere|cours|programme|disponible|liste|quoi|qu'est/)){
+    if(!state.subjects.length) return `<span class="tag-warn">📴 Mode hors ligne</span><br/>Aucune matière n'a encore été ajoutée.`;
+    let r = `<span class="tag-warn">📴 Mode hors ligne</span><br/><strong>Matières enregistrées (${state.subjects.length}) :</strong><br/><br/>`;
+    state.subjects.forEach(s=>{
+      r += `<strong style="color:var(--accent2)">• ${esc(s.name)}</strong>`;
+      if(s.desc) r += `<br/><span style="font-size:12px;color:var(--text-dim)">🎯 ${esc(s.desc)}</span>`;
+      if(s.chapters&&s.chapters.length) r += `<br/><span style="font-size:12px;color:var(--text-dim)">📖 ${s.chapters.length} chapitre(s)</span>`;
+      r += '<br/><br/>';
+    });
+    return r;
+  }
+
+  // ── Questions sur les chapitres ──
+  if(q.match(/chapitre|etudier|reviser|revision|apprendre/)){
+    const withChap = state.subjects.filter(s=>s.chapters&&s.chapters.length);
+    if(!withChap.length) return `<span class="tag-warn">📴 Mode hors ligne</span><br/>Aucun chapitre n'a été défini. Ajoutez des chapitres à vos matières.`;
+    let r = `<span class="tag-warn">📴 Mode hors ligne</span><br/><strong>Chapitres par matière :</strong><br/><br/>`;
+    withChap.forEach(s=>{
+      r += `<strong style="color:var(--accent2)">📚 ${esc(s.name)}</strong><br/>`;
+      s.chapters.forEach((c,i)=>{ r+=`<span style="font-size:12px;color:var(--text-dim)">${i+1}. ${esc(c)}</span><br/>`; });
+      r += '<br/>';
+    });
+    return r;
+  }
+
+  // ── Questions sur l'emploi du temps ──
+  if(q.match(/emploi|planning|horaire|semaine|lundi|mardi|mercredi|jeudi|vendredi|samedi|creneau|quand/)){
+    if(!state.schedule.length) return `<span class="tag-warn">📴 Mode hors ligne</span><br/>Aucun créneau n'a été ajouté à l'emploi du temps.`;
+    const byDay={};
+    state.schedule.forEach(s=>{ if(!byDay[s.day]) byDay[s.day]=[]; byDay[s.day].push(s); });
+    let r = `<span class="tag-warn">📴 Mode hors ligne</span><br/><strong>Emploi du temps :</strong><br/><br/>`;
+    DAYS.filter(d=>byDay[d]).forEach(d=>{
+      r += `<strong style="color:var(--gold2)">📅 ${d}</strong><br/>`;
+      byDay[d].sort((a,b)=>a.start.localeCompare(b.start)).forEach(s=>{
+        r += `<span style="font-size:12px;color:var(--text-dim)">⏰ ${s.start}–${s.end} — <strong>${esc(s.course)}</strong>${s.room?' | 📍'+esc(s.room):''}${s.teacher?' | 👤'+esc(s.teacher):''}</span><br/>`;
+      });
+      r += '<br/>';
+    });
+    return r;
+  }
+
+  // ── Questions sur les documents ──
+  if(q.match(/document|fichier|doc|resume|contenu|texte/)){
+    if(!state.docs.length) return `<span class="tag-warn">📴 Mode hors ligne</span><br/>Aucun document n'a été importé. Glissez vos fichiers PDF, TXT ou MD dans l'onglet "Docs".`;
+    let r = `<span class="tag-warn">📴 Mode hors ligne</span><br/><strong>Documents importés (${state.docs.length}) :</strong><br/><br/>`;
+    state.docs.forEach(d=>{
+      r += `<span style="font-size:12px;color:var(--text-dim)">📄 <strong>${esc(d.name)}</strong> — ${d.words} mots</span><br/>`;
+      // Afficher un extrait du début
+      const preview = d.content.slice(0, 200).trim();
+      r += `<span style="font-size:11px;color:var(--text-muted);display:block;margin:2px 0 8px 14px;">${esc(preview)}…</span>`;
+    });
+    return r;
+  }
+
+  // ── Recherche par nom de matière spécifique ──
+  for(const s of state.subjects){
+    const sName = s.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if(q.includes(sName) || sName.split(' ').some(w=>w.length>3 && q.includes(w))){
+      let r = `<span class="tag-warn">📴 Mode hors ligne</span><br/><strong>📚 ${esc(s.name)}</strong><br/><br/>`;
+      if(s.desc) r+=`<strong>Objectif :</strong> ${esc(s.desc)}<br/><br/>`;
+      if(s.chapters&&s.chapters.length){
+        r+=`<strong>Chapitres :</strong><br/>`;
+        s.chapters.forEach((c,i)=>{ r+=`<span style="font-size:12px;color:var(--text-dim)">${i+1}. ${esc(c)}</span><br/>`; });
+      }
+      // Chercher les créneaux liés
+      const linkedSlots = state.schedule.filter(sl=>sl.course.toLowerCase().includes(sName)||sName.includes(sl.course.toLowerCase()));
+      if(linkedSlots.length){
+        r+=`<br/><strong>Créneaux :</strong><br/>`;
+        linkedSlots.forEach(sl=>{ r+=`<span style="font-size:12px;color:var(--text-dim)">📅 ${sl.day} ${sl.start}–${sl.end}${sl.room?' | '+sl.room:''}</span><br/>`; });
+      }
+      return r;
+    }
+  }
+
+  // ── Résumé général ──
+  const parts=[];
+  if(state.subjects.length) parts.push(`**${state.subjects.length} matière${state.subjects.length>1?'s':''}** enregistrée${state.subjects.length>1?'s':''}`);
+  if(state.schedule.length) parts.push(`**${state.schedule.length} créneau${state.schedule.length>1?'x':''}** dans le planning`);
+  if(state.docs.length) parts.push(`**${state.docs.length} document${state.docs.length>1?'s':''}** importé${state.docs.length>1?'s':''}`);
+
+  return `<span class="tag-warn">📴 Mode local</span><br/>Je suis en mode local. Voici ce que j'ai dans ma base de connaissances :<br/><br/><ul>${parts.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul><br/>Posez une question sur vos <strong>matières</strong>, <strong>chapitres</strong>, <strong>emploi du temps</strong> ou <strong>documents</strong>.`;
+}
+
+/* ═══ EXTRACTION DE PASSAGES PERTINENTS ═══ */
+function extractPassages(content, keywords, maxPassages){
+  const sentences = content.split(/[.!?\n]+/).map(s=>s.trim()).filter(s=>s.length>20);
+  const scored = sentences.map(s=>{
+    const sLow = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const score = keywords.reduce((acc,k)=>{
+      const count = (sLow.match(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'))||[]).length;
+      return acc + count;
+    },0);
+    return {s, score};
+  });
+  return scored
+    .filter(x=>x.score>0)
+    .sort((a,b)=>b.score-a.score)
+    .slice(0, maxPassages)
+    .map(x=>x.s.slice(0,300));
+}
+
+/* ═══ TOAST ═══ */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ═══ INIT ═══ */
+renderSubjects(); renderSchedule(); renderDocs(); updateCtxSub();
+</script>
+</body>
+</html>
